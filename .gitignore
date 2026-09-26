@@ -1,0 +1,9 @@
+node_modules/
+dist/
+unpackage/
+.hbuilderx/
+.env*
+!.env.example
+*.local
+*.log
+.DS_Store

@@ -1,48 +1,25 @@
-<template>
-	<view>
-		<ad :unit-id="adlist.bannerAd"></ad>
-		<view class="cu-card article shadow" v-for="(item,index) in noticelist" :key="index">
-			<view class="cu-item shadow">
-				<view class="title">{{item.noticeTitle}}</view>
-				<view class="cu-tag round bg-olive light" style="margin-left: 20rpx;">发布人：{{item.createBy}}</view>
-				<view class="cu-tag round bg-blue light" style="margin-left: 30rpx;">发布时间：{{item.createTime}}</view>
-				<view class="desc padding">
-					<text class="text-content">{{item.noticeDesc}}</text>
-				</view>
-				<u-line></u-line>
-				<view class="content margin-tb-sm">
-					<u-parse class="text-content" :content="item.noticeContent"></u-parse>
-				</view>
-			</view>
-		</view>
-	</view>
-</template>
+<script setup lang="ts">
+import { getNotices } from '@/api/content'
+import { useContent } from '@/composables/useContent'
+import { useShare } from '@/composables/useShare'
 
-<script>
-	export default {
-		data() {
-			return {
-				adlist:this.myad()[0],
-				noticelist:{}
-			}
-		},
-		onLoad() {
-			this.getNoticelist()
-		},
-		methods: {
-			getNoticelist(){
-				let that = this
-				that.request('loadNotice','GET').then(res =>{
-					console.log(res)
-					if(res){
-						this.noticelist = res.data
-					}
-				})
-			}
-		}
-	}
+useShare()
+const { data, loading, error, reload } = useContent(getNotices, [])
 </script>
 
-<style>
-
-</style>
+<template>
+  <view>
+    <view v-if="loading" class="page-state">加载中…</view>
+    <view v-else-if="error" class="page-state">{{ error }}<button size="mini" @click="reload">重试</button></view>
+    <view v-else-if="!data.length" class="page-state">暂无通知公告</view>
+    <view v-for="item in data" :key="item.id" class="cu-card article shadow">
+      <view class="cu-item padding">
+        <view class="text-bold text-lg">{{ item.noticeTitle }}</view>
+        <view class="text-gray margin-tb-sm">{{ item.createBy }} · {{ item.createTime }}</view>
+        <view class="margin-tb-sm">{{ item.noticeDesc }}</view>
+        <up-line />
+        <up-parse class="margin-top-sm" :content="item.noticeContent" />
+      </view>
+    </view>
+  </view>
+</template>

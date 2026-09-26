@@ -1,148 +1,54 @@
-<template>
-	<view class="container">
-		<view class="user-box">
-			<view class="avatar-box">
-				<button open-type="chooseAvatar" @chooseavatar="chooseaAatar" class="clearBtn">
-					<view class="avatar">
-						<u-avatar :src="src" size="80" shape="square"></u-avatar>
-					</view>
-				</button>
-			</view>
-			<view class="user">
-				<u-form labelPosition="left">
-					<u-form-item
-						label="昵称"
-						prop="username"
-						borderBottom
-						ref="item1">
-						<u-input v-model="username" placeholder="请输入昵称" border="none"></u-input>
-					</u-form-item>
-				</u-form>
-			</view>
-		</view>
-		<view class="btn">
-			<u-button type="primary" text="保存" @click="saveInfo" :customStyle="{width:'45%'}"></u-button>
-			<u-button type="error" text="取消" @click="cancel" :customStyle="{width:'45%'}"></u-button>
-		</view>
-	</view>
-</template>
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { useSessionStore } from '@/stores/session'
+import { saveProfile, uploadAvatar } from '@/api/account'
+import { resourceUrl } from '@/utils/resource'
+import { showError } from '@/utils/request'
 
-<script>
-	import { getConfig,setUserInfo,getUserInfo,getToken} from '@/utils/auth';
-	export default {
-		data() {
-			return {
-				src: '/static/img/avatar.png',
-				username:'',
-				userinfo:{},
-				savepth:'',//真正保存的文件路径
-			};
-		},
-		onShow() {
-			this.userinfo = getUserInfo() || {};
-			console.log(getUserInfo())
-			console.log(getUserInfo().avatar)
-				this.src = getUserInfo().avatar || ''
-				this.username = getUserInfo().nickname || ''
-		},
-		methods:{
-			chooseaAatar(e){
-				console.log(e)
-				this.src = e.detail.avatarUrl 
-				this.uploadFile(e.detail.avatarUrl );//选好了就开始上传
-			},
-			uploadFile(src){
-				uni.showLoading({
-					title:'加载中...'
-				})
-				uni.uploadFile({
-					url:getConfig().uploadUrl,//图片上传路径
-					fileType:'image',//图片类型,
-					name:'file',//对应接口的文件名称
-					filePath:src,
-					header:{//请求头
-						"Content-Type": "multipart/form-data"
-					},
-					success:(res)=>{
-						uni.hideLoading()
-						//成功的回调
-						//一般用于重新获取数据渲染页面
-						const r = JSON.parse(res.data);
-						console.log(r)
-						if(r.code==0){
-							this.savepth = r.url
-						}
-					},
-					fail:(err)=>{
-					//失败的回调
-						console.log("err",err)
-					}
-				
-				})
-			},
-			//保存数据
-			saveInfo(){
-				let that = this
-				let form = {};
-				form.nickName = this.username
-				form.avatarUrl = this.savepth,
-				form.openid = getToken()
-				uni.showLoading({
-					title:'保存中...'
-				})
-				that.request('saveUserInfo', form, 'POST').then(res=>{
-					console.log("wxloginres: ", res)
-					if(res.code==0){
-						uni.hideLoading()
-						setTimeout(function () {
-							uni.hideLoading();
-						}, 2000);
-						setUserInfo(res.data);  //存储最新用户信息
-						uni.navigateBack({
-							delta:1//返回上一页
-						})
-					}else{
-						uni.showToast({
-							icon:"none",
-							title: "登录失败，请稍后试试！",
-							duration:2000
-						})
-					}
-				})
-			},
-			//取消保存
-			cancel(){
-				uni.navigateBack({
-					delta:1,//返回上一层
-				})
-			}
-		}
-	}
+const session = useSessionStore()
+const nickname = ref(session.user?.nickname ?? '')
+const savedAvatar = ref(session.user?.avatar ?? '')
+const preview = computed(() => resourceUrl(savedAvatar.value) || '/static/logo.png')
+const uploading = ref(false)
+const saving = ref(false)
+onLoad(() => { if (!session.isLoggedIn) uni.switchTab({ url: '/pages/me/me' }) })
+function cancel() { uni.navigateBack() }
+async function chooseAvatar(event: { detail: { avatarUrl: string } }) {
+  if (uploading.value || saving.value) return
+  const filePath = event.detail?.avatarUrl
+  if (!filePath) return
+  uploading.value = true
+  uni.showLoading({ title: '上传中', mask: true })
+  try { savedAvatar.value = await uploadAvatar(filePath) }
+  catch (error) { showError(error) }
+  finally { uploading.value = false; uni.hideLoading() }
+}
+async function save() {
+  if (saving.value || uploading.value) return
+  saving.value = true
+  uni.showLoading({ title: '保存中', mask: true })
+  try { await saveProfile(nickname.value, savedAvatar.value); uni.navigateBack() }
+  catch (error) { showError(error) }
+  finally { saving.value = false; uni.hideLoading() }
+}
 </script>
 
-<style lang="scss">
-	.user-box{
-		width: 100%;
-		height: 460rpx;
-		background: #fff;
-		.avatar-box{
-			height: 260rpx;
-			.avatar{
-				width: 200rpx;
-				margin: 80rpx auto;
-			}
-		}
-		.user{
-			width: 90%;
-			margin: 30rpx auto;
-		}
-	}
-	.btn{
-		display: flex;
-		justify-content: flex-end;
-		align-items: center;
-		width: 90%;
-		margin: 100rpx auto;
-	}
-</style>
+<template>
+  <view v-if="session.isLoggedIn" class="padding-xl">
+    <button open-type="chooseAvatar" :disabled="uploading || saving" aria-label="选择头像" class="avatar-button" @chooseavatar="chooseAvatar">
+      <up-avatar :src="preview" :size="80" />
+    </button>
+    <view class="margin-top-xl">
+      <text>昵称</text>
+      <input v-model="nickname" type="nickname" :maxlength="32" placeholder="请输入昵称" aria-label="昵称" class="nickname" />
+    </view>
+    <button class="margin-top-xl bg-blue" :loading="saving" :disabled="saving || uploading" @click="save">保存</button>
+    <button class="margin-top" :disabled="saving || uploading" @click="cancel">取消</button>
+  </view>
+</template>
 
+<style scoped>
+.avatar-button { width: fit-content; padding: 0; border-radius: 50%; }
+.nickname { margin-top: 20rpx; padding: 24rpx; height: 96rpx; background: white; border-radius: 8rpx; }
+</style>

@@ -1,5 +1,7 @@
 # 域动工坊 · ruoyi-uniapp-by
 
+**[夸克网盘离线下载](https://pan.quark.cn/s/9cf1a2cea2f0)**　下载源码 ZIP 后解压，保留完整目录结构。 文件夹内附版本和 SHA-256 校验值。
+
 以微信小程序为主要目标的 uni-app 前端，采用 **Vue 3 + TypeScript + Vite + Pinia + uview-plus**。后台前后端计划使用 [touensan/ruoyi-go-by](https://github.com/touensan/ruoyi-go-by)。
 
 当前完成源码导入与 Vue 3 工程迁移；**尚未完成 Go 后台业务接入、微信真机联调或小程序发布**。未配置服务时可以浏览页面框架，不请求原作者的演示后台，也不生成假的业务数据。

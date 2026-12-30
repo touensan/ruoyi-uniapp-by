@@ -60,3 +60,12 @@ docs/DEVELOPMENT.md 迁移原理、接口边界、里程碑与验证记录
 从 [rahman/AbuCoder-RuoYi-Vue-uniapp-wx](https://gitee.com/rahman/AbuCoder-RuoYi-Vue-uniapp-wx) 的 `WxProgram` 提取，源提交 `444a53ba6d586b99344318a45bb42f8d11885eb1`。本仓库首次提交保留导入基线，后续提交完成升级。原 Java 后台及后台管理前端保留在本地上游参考目录，未纳入本小程序仓库。
 
 保留上游 [MIT License](LICENSE) 和作者致谢；ColorUI 样式与静态图片源自上述项目，uview-plus 通过 npm 安装并遵循其许可证。
+
+问题反馈：[wsygxb@qq.com](mailto:wsygxb@qq.com)
+
+<details>
+<summary>微信</summary>
+
+<img src="docs/contact/wechat-feedback.jpg" width="240" alt="微信二维码">
+
+</details>

@@ -27,6 +27,16 @@ npm test               # Node 内置回归检查
 npm run check          # 类型 + 回归 + 微信小程序/H5 生产构建
 ```
 
+## 自建小程序后端（可选）
+
+本地预览页面无需购买服务器。计划自行部署配套后端时，再准备服务器和 HTTPS 域名。
+
+**如果还没买服务器，我们极力推荐[雨云](https://www.rainyun.com/awa_?s=ruoyiuniappby)。**
+
+[![雨云新人优惠，邀请码 awa](docs/images/rainyun-offer.png)](https://www.rainyun.com/awa_?s=ruoyiuniappby)
+
+[前往雨云注册](https://www.rainyun.com/awa_?s=ruoyiuniappby)（推广链接），邀请码 **`awa`**。注册未满 3 个月并绑定微信的用户可按[活动规则](https://www.rainyun.com/docs/platform/reward/agent)领取首月五折券，适用产品和实际折扣以结算页为准。
+
 ## 版本选择
 
 | 依赖 | 当前锁定版本 | 原因 |
